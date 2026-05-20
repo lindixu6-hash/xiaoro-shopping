@@ -1,0 +1,3961 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小 ro 导购</title>
+    <script src="https://unpkg.com/feather-icons"></script>
+    <style>
+        :root {
+            --primary: #B88F9D;
+            --primary-deep: #8C6975;
+            --primary-light: #EADADF;
+            --success: #A8B8AB;
+            --accent: #A7B6C6;
+            --warning: #DAB9A6;
+            --bg-primary: #F7F2EF;
+            --bg-secondary: #F2EBE7;
+            --bg-card: rgba(255, 255, 255, 0.88);
+            --surface-soft: rgba(255, 255, 255, 0.72);
+            --text-primary: #4D4448;
+            --text-secondary: #7D7278;
+            --border: #E8DDD8;
+            --shadow-soft: 0 14px 38px rgba(118, 93, 104, 0.08);
+            --shadow-card: 0 8px 24px rgba(125, 102, 110, 0.08);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --radius-sm: 10px;
+            --motion-base: 280ms cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background:
+                radial-gradient(circle at top left, rgba(233, 219, 224, 0.72), transparent 28%),
+                radial-gradient(circle at top right, rgba(211, 221, 230, 0.56), transparent 24%),
+                linear-gradient(180deg, #FCF9F7 0%, #F5EFEC 100%);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            overflow: hidden;
+            letter-spacing: 0;
+            animation: pageBreath 18s ease-in-out infinite alternate;
+        }
+
+        @keyframes pageBreath {
+            0% { background-position: 0% 0%, 100% 0%, 0 0; }
+            100% { background-position: 4% 2%, 96% 3%, 0 0; }
+        }
+
+        .container {
+            display: flex;
+            width: 100%;
+            height: 100vh;
+            padding: 18px;
+            gap: 18px;
+            max-width: 1480px;
+            margin: 0 auto;
+        }
+
+        /* 左侧栏 */
+        .sidebar-left {
+            width: 280px;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface-soft);
+            backdrop-filter: blur(20px);
+            padding: 24px 18px;
+            gap: 28px;
+            transition: width var(--motion-base), padding var(--motion-base), transform var(--motion-base), box-shadow var(--motion-base);
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 28px;
+            box-shadow: var(--shadow-soft);
+        }
+
+        .sidebar-left:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 44px rgba(118, 93, 104, 0.11);
+        }
+
+        .sidebar-left.collapsed {
+            width: 0;
+            padding: 0;
+            border: none;
+        }
+
+        /* 主对话区 */
+        .main-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.78);
+            backdrop-filter: blur(20px);
+            min-width: 0;
+            border: 1px solid rgba(255, 255, 255, 0.75);
+            border-radius: 32px;
+            box-shadow: var(--shadow-soft);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .main-chat::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: linear-gradient(135deg, rgba(255,255,255,0.12), transparent 34%);
+        }
+
+        /* 对话头部 */
+        .chat-header {
+            padding: 22px 28px;
+            border-bottom: 1px solid rgba(232, 221, 216, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .header-left { display: flex; align-items: center; gap: 16px; }
+
+        .toggle-sidebar-btn {
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--motion-base);
+            flex-shrink: 0;
+        }
+
+        .toggle-sidebar-btn:hover {
+            color: var(--primary);
+            border-color: var(--primary);
+            background: var(--bg-primary);
+        }
+
+        .chat-title { font-size: 17px; font-weight: 700; }
+
+        .header-actions { display: flex; align-items: center; gap: 12px; }
+
+        .icon-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--motion-base);
+        }
+
+        .icon-btn:hover {
+            background: rgba(185, 142, 156, 0.1);
+            color: var(--primary-deep);
+        }
+
+        /* 偏好面板 */
+        .preference-panel {
+            position: absolute;
+            top: 50px;
+            right: 32px;
+            width: 220px;
+            background: #FFFFFF;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 16px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            display: none;
+            z-index: 100;
+        }
+
+        .preference-panel.show { display: block; }
+
+        .panel-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .panel-row:last-child { margin-bottom: 0; }
+
+        /* 消息区域 */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 30px 32px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            background:
+                linear-gradient(180deg, rgba(255,255,255,0.22) 0%, rgba(255,255,255,0.05) 100%);
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .message-wrapper.user { align-items: flex-end; }
+        .message-wrapper.ai { align-items: flex-start; }
+
+        .message-bubble {
+            max-width: min(860px, 76%);
+            padding: 16px 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            box-shadow: var(--shadow-card);
+            transition: transform var(--motion-base), box-shadow var(--motion-base), border-color var(--motion-base);
+        }
+
+        .user .message-bubble {
+            background: linear-gradient(135deg, #B6C3CF 0%, #9EAFBF 100%);
+            color: #FFFFFF;
+            border-radius: 22px 22px 14px 22px;
+        }
+
+        .ai .message-bubble {
+            background: rgba(255, 255, 255, 0.92);
+            border: 1px solid rgba(232, 221, 216, 0.9);
+            border-radius: 22px 22px 22px 14px;
+        }
+
+        .message-wrapper:hover .message-bubble {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 30px rgba(125, 102, 110, 0.10);
+        }
+
+        .message-markdown h2,
+        .message-markdown h3 {
+            margin: 0 0 10px;
+            color: var(--text-primary);
+            font-size: 15px;
+            line-height: 1.45;
+            font-weight: 800;
+        }
+
+        .message-markdown h2:not(:first-child),
+        .message-markdown h3:not(:first-child) {
+            margin-top: 14px;
+        }
+
+        .message-markdown p {
+            margin: 0 0 8px;
+        }
+
+        .message-markdown p:last-child {
+            margin-bottom: 0;
+        }
+
+        .message-markdown ul,
+        .message-markdown ol {
+            margin: 0 0 10px 18px;
+            padding: 0;
+        }
+
+        .message-markdown li {
+            margin-bottom: 6px;
+        }
+
+        .message-markdown strong {
+            color: var(--primary-deep);
+            font-weight: 800;
+        }
+
+        .message-markdown code {
+            padding: 1px 6px;
+            border-radius: 8px;
+            background: rgba(184, 143, 157, 0.12);
+            color: var(--primary-deep);
+            font-size: 13px;
+        }
+
+        /* ==================== 消息反馈按钮 ==================== */
+        .message-feedback {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 8px;
+            padding-left: 6px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .message-wrapper.ai .message-feedback {
+            align-self: flex-start;
+        }
+
+        .message-wrapper:hover .message-feedback {
+            opacity: 1;
+        }
+
+        .feedback-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            padding: 4px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s ease;
+        }
+
+        .feedback-btn:hover {
+            background: rgba(212, 188, 200, 0.1);
+            color: var(--primary);
+        }
+
+        .feedback-btn.active {
+            color: var(--primary);
+            background: rgba(212, 188, 200, 0.15);
+        }
+
+        .feedback-btn.thumbs-up.active { color: var(--success); }
+        .feedback-btn.thumbs-down.active { color: #E88B8B; }
+
+        /* 反馈弹窗 */
+        .feedback-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.3);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .feedback-modal.show { display: flex; }
+
+        .quality-panel {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            width: 360px;
+            max-height: calc(100vh - 36px);
+            padding: 18px;
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(232, 221, 216, 0.96);
+            border-radius: 26px;
+            box-shadow: 0 20px 50px rgba(125, 102, 110, 0.16);
+            display: none;
+            flex-direction: column;
+            gap: 14px;
+            z-index: 1200;
+            overflow-y: auto;
+        }
+
+        .quality-panel.show { display: flex; }
+
+        .quality-head {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .quality-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .quality-subtitle {
+            margin-top: 4px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .quality-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .quality-close:hover {
+            background: rgba(212, 188, 200, 0.1);
+            color: var(--primary-deep);
+        }
+
+        .quality-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .quality-card {
+            padding: 14px;
+            border-radius: 18px;
+            border: 1px solid rgba(232, 221, 216, 0.9);
+            background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(246,241,238,0.86));
+        }
+
+        .quality-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .quality-value {
+            margin-top: 6px;
+            font-size: 24px;
+            font-weight: 800;
+            color: var(--text-primary);
+        }
+
+        .quality-note {
+            margin-top: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .quality-section {
+            padding: 14px;
+            border-radius: 18px;
+            border: 1px solid rgba(232, 221, 216, 0.9);
+            background: rgba(255,255,255,0.82);
+        }
+
+        .quality-section h4 {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+        }
+
+        .quality-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quality-item {
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: rgba(246,241,238,0.78);
+            border: 1px solid rgba(232, 221, 216, 0.75);
+        }
+
+        .quality-item-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .quality-item-desc {
+            margin-top: 4px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .quality-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .quality-chip {
+            padding: 4px 8px;
+            border-radius: 999px;
+            background: rgba(231, 216, 221, 0.45);
+            color: var(--primary-deep);
+            font-size: 11px;
+        }
+
+        .feedback-modal-content {
+            background: #FFFFFF;
+            border-radius: var(--radius-lg);
+            padding: 24px;
+            width: 400px;
+            max-width: 90%;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
+
+        .feedback-modal-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .feedback-rating {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+
+        .rating-star {
+            font-size: 28px;
+            color: var(--border);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .rating-star:hover,
+        .rating-star.active {
+            color: #FFC700;
+        }
+
+        .feedback-textarea {
+            width: 100%;
+            min-height: 80px;
+            padding: 10px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            margin-bottom: 16px;
+        }
+
+        .feedback-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .feedback-modal-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .feedback-modal-btn {
+            padding: 8px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .feedback-modal-btn.cancel {
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        .feedback-modal-btn.submit {
+            background: var(--primary);
+            border: none;
+            color: #FFFFFF;
+        }
+
+        .feedback-modal-btn.submit:hover {
+            background: var(--accent);
+        }
+
+        /* 评测指标展示 */
+        .quality-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: rgba(200, 212, 194, 0.2);
+            border-radius: 12px;
+            font-size: 11px;
+            color: #6B8A6B;
+            margin-left: 8px;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ==================== 推荐商品与来源引用样式 ==================== */
+        .recommendation-panel,
+        .citations-section {
+            margin-top: 16px;
+            padding: 16px;
+            border: 1px solid rgba(232, 221, 216, 0.95);
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.88), rgba(247,242,239,0.72));
+            box-shadow: 0 10px 28px rgba(125, 102, 110, 0.07);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .recommendation-header,
+        .citations-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .panel-kicker {
+            font-size: 11px;
+            color: var(--text-secondary);
+            padding: 4px 9px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.72);
+        }
+
+        .recommendation-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 12px;
+        }
+
+        .recommendation-card {
+            position: relative;
+            display: grid;
+            grid-template-columns: 76px minmax(0, 1fr);
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid rgba(232, 221, 216, 0.95);
+            border-radius: 16px;
+            background: rgba(255,255,255,0.86);
+            box-shadow: 0 8px 20px rgba(125, 102, 110, 0.06);
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+
+        .recommendation-save {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 1px solid rgba(232, 221, 216, 0.92);
+            background: rgba(255,255,255,0.92);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            z-index: 2;
+        }
+
+        .recommendation-save.active {
+            background: rgba(231, 216, 221, 0.78);
+            border-color: rgba(185, 142, 156, 0.55);
+            color: var(--primary-deep);
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(185, 142, 156, 0.55);
+            box-shadow: 0 12px 30px rgba(125, 102, 110, 0.1);
+        }
+
+        .recommendation-rank {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            z-index: 1;
+            height: 22px;
+            min-width: 22px;
+            padding: 0 7px;
+            border-radius: 999px;
+            background: rgba(78, 69, 73, 0.78);
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .recommendation-image {
+            width: 76px;
+            height: 92px;
+            border-radius: 14px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #eadde1 0%, #dce5ea 100%);
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+
+        .recommendation-asset-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            margin-top: 4px;
+            font-size: 10px;
+            color: var(--text-secondary);
+        }
+
+        .recommendation-asset-note::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(184, 143, 157, 0.42);
+        }
+
+        .recommendation-asset-note.verified {
+            color: #66796c;
+        }
+
+        .recommendation-asset-note.verified::before {
+            background: rgba(118, 152, 124, 0.7);
+        }
+
+        .recommendation-body {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .recommendation-name {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.35;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .recommendation-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+            font-size: 11px;
+            color: var(--text-secondary);
+        }
+
+        .recommendation-chip {
+            padding: 4px 7px;
+            border-radius: 999px;
+            background: rgba(231, 216, 221, 0.42);
+            color: var(--primary-deep);
+        }
+
+        .recommendation-price-row {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) auto;
+            align-items: end;
+            gap: 10px;
+        }
+
+        .recommendation-price {
+            color: var(--primary-deep);
+            font-size: 17px;
+            font-weight: 800;
+        }
+
+        .recommendation-score {
+            color: #66796c;
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .recommendation-price-meta {
+            margin-top: 2px;
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .recommendation-reason {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.55;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .citation-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 10px;
+        }
+
+        .citation-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 14px;
+            background: rgba(255,255,255,0.82);
+            border: 1px solid rgba(232, 221, 216, 0.9);
+            border-radius: 16px;
+            font-size: 12px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .citation-item:hover {
+            border-color: rgba(185, 142, 156, 0.55);
+            box-shadow: 0 8px 20px rgba(125, 102, 110, 0.08);
+        }
+
+        .citation-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .citation-badge {
+            display: inline-flex;
+            width: fit-content;
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .citation-badge.product { background: rgba(168, 182, 196, 0.22); color: #60717D; }
+        .citation-badge.knowledge { background: rgba(167, 184, 170, 0.22); color: #66796C; }
+        .citation-badge.faq { background: rgba(214, 180, 159, 0.2); color: #8A6958; }
+        .citation-badge.review { background: rgba(185, 142, 156, 0.2); color: #8E6A77; }
+        .citation-badge.guide { background: rgba(231, 216, 221, 0.52); color: #8E6A77; }
+        .citation-badge.pitfall { background: rgba(214, 180, 159, 0.24); color: #8A6958; }
+
+        .citation-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .citation-use {
+            font-size: 11px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .citation-title {
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        .citation-snippet-wrap {
+            padding: 10px 11px;
+            border-radius: 12px;
+            background: rgba(247, 242, 239, 0.88);
+            border: 1px solid rgba(232, 221, 216, 0.74);
+        }
+
+        .citation-snippet-label {
+            margin-bottom: 5px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .citation-snippet {
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .citation-footer {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .citation-source-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .citation-confidence-wrap {
+            min-width: 88px;
+            text-align: right;
+        }
+
+        .citation-confidence {
+            display: block;
+            color: var(--primary-deep);
+            font-size: 11px;
+            font-weight: 700;
+        }
+
+        .citation-confidence-bar {
+            margin-top: 6px;
+            height: 5px;
+            border-radius: 999px;
+            background: rgba(232,221,216,0.92);
+            overflow: hidden;
+        }
+
+        .citation-confidence-bar span {
+            display: block;
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, #B88F9D 0%, #D5B0BC 100%);
+        }
+
+        /* ==================== 避坑提示样式 ==================== */
+        .pitfalls-section {
+            margin-top: 12px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .pitfalls-header {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #E65100;
+            margin-bottom: 8px;
+        }
+
+        .pitfall-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .pitfall-item {
+            display: flex;
+            gap: 10px;
+            padding: 10px 12px;
+            background: #FFF8F0;
+            border-left: 3px solid #FFB74D;
+            border-radius: var(--radius-sm);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .pitfall-item.severity-high {
+            background: #FFEBEE;
+            border-left-color: #EF5350;
+        }
+
+        .pitfall-item.severity-low {
+            background: #F1F8E9;
+            border-left-color: #AED581;
+        }
+
+        .pitfall-icon {
+            flex-shrink: 0;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+
+        .pitfall-item.severity-high .pitfall-icon { background: #FFCDD2; }
+        .pitfall-item:not(.severity-high) .pitfall-icon { background: #FFE0B2; }
+        .pitfall-item.severity-low .pitfall-icon { background: #DCEDC8; }
+
+        .pitfall-content {
+            flex: 1;
+        }
+
+        .pitfall-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .pitfall-description {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 6px;
+        }
+
+        .pitfall-recommendation {
+            font-size: 11px;
+            color: #5A7A5A;
+            background: rgba(200, 212, 194, 0.2);
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        /* ==================== 决策过程可视化 ==================== */
+        .decision-process {
+            margin-top: 16px;
+            padding: 16px;
+            border: 1px solid rgba(232, 221, 216, 0.95);
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(244,239,236,0.72));
+            box-shadow: 0 10px 28px rgba(125, 102, 110, 0.07);
+        }
+
+        .pipeline-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 0 0 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .pipeline-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .pipeline-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin: 0 0 14px;
+        }
+
+        .pipeline-metric {
+            padding: 6px 9px;
+            border: 1px solid rgba(232, 221, 216, 0.95);
+            border-radius: 999px;
+            background: rgba(255,255,255,0.72);
+            color: var(--text-secondary);
+            font-size: 11px;
+        }
+
+        .pipeline-content {
+            position: relative;
+            display: grid;
+            gap: 10px;
+        }
+
+        .title-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        .pipeline-toggle {
+            color: var(--primary);
+            transition: transform 0.3s ease;
+        }
+
+        .pipeline-toggle.open {
+            transform: rotate(180deg);
+        }
+
+        /* 步骤卡片 */
+        .step-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(212, 188, 200, 0.06);
+            transition: all 0.3s ease;
+        }
+
+        .step-card.compact {
+            margin-bottom: 0;
+            background: rgba(255,255,255,0.84);
+        }
+
+        .step-card:hover {
+            box-shadow: 0 4px 12px rgba(212, 188, 200, 0.1);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .step-icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-primary);
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .step-badge {
+            background: rgba(231, 216, 221, 0.55);
+            color: var(--primary-deep);
+            font-size: 10px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .step-badge.success { background: linear-gradient(135deg, #DFE7DC, var(--success)); }
+        .step-badge.accent { background: linear-gradient(135deg, #D4DFE7, var(--accent)); }
+        .step-badge.warning { background: linear-gradient(135deg, #EEDCC8, var(--warning)); }
+
+        .step-desc {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 6px;
+            padding-left: 44px;
+        }
+
+        /* 步骤详情（默认展开） */
+        .step-details {
+            margin-top: 12px;
+            padding-left: 44px;
+            padding-top: 10px;
+            border-top: 1px dashed var(--border);
+            display: block;
+        }
+
+        .step-data-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 7px;
+        }
+
+        .step-data-pill {
+            max-width: 100%;
+            padding: 5px 8px;
+            border-radius: 999px;
+            background: rgba(246, 241, 238, 0.95);
+            border: 1px solid rgba(232, 221, 216, 0.9);
+            color: var(--text-secondary);
+            font-size: 11px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .score-track {
+            height: 7px;
+            margin-top: 10px;
+            border-radius: 999px;
+            background: rgba(232, 221, 216, 0.8);
+            overflow: hidden;
+        }
+
+        .score-fill {
+            height: 100%;
+            border-radius: inherit;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+        }
+
+        .final-recommendation-strip {
+            margin-top: 12px;
+            padding: 12px;
+            border-radius: 14px;
+            border: 1px solid rgba(185, 142, 156, 0.32);
+            background: linear-gradient(135deg, rgba(231,216,221,0.45), rgba(255,255,255,0.72));
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .final-recommendation-strip strong {
+            color: var(--primary-deep);
+        }
+
+        .step-details.hidden {
+            display: none;
+        }
+
+        /* 推荐理由卡片（醒目） */
+        .reason-highlight-card {
+            background: linear-gradient(135deg, rgba(212, 188, 200, 0.1), rgba(200, 212, 194, 0.08));
+            border-radius: var(--radius-md);
+            padding: 14px;
+            margin-top: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .reason-highlight-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: #A37B90;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .reason-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .reason-item:last-child { margin-bottom: 0; }
+
+        .reason-check {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            background: var(--success);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 10px;
+        }
+
+        .reason-vs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            background: rgba(212, 188, 200, 0.1);
+            border-radius: var(--radius-sm);
+            font-size: 11px;
+            margin-top: 6px;
+        }
+
+        .reason-vs-better { color: var(--success); font-weight: 600; }
+        .reason-vs-worse { color: var(--text-secondary); text-decoration: line-through; }
+
+        /* 数据来源标注 */
+        .data-source {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+
+        .data-source i { width: 12px; height: 12px; }
+
+        .source-link {
+            color: var(--primary);
+            text-decoration: none;
+            border-bottom: 1px dotted var(--primary);
+        }
+
+        /* 对比表格 */
+        .compare-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            margin-top: 8px;
+        }
+
+        .compare-table th {
+            color: var(--text-secondary);
+            font-weight: 500;
+            padding: 6px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .compare-table td {
+            padding: 8px;
+            color: var(--text-primary);
+            border-bottom: 1px solid rgba(235, 232, 228, 0.5);
+        }
+
+        .compare-table tr:last-child td { border-bottom: none; }
+        .compare-table .highlight { background: rgba(212, 188, 200, 0.1); font-weight: 600; }
+
+        /* 成分标签 */
+        .ingredient-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 8px;
+            background: rgba(212, 188, 200, 0.15);
+            border-radius: 12px;
+            font-size: 10px;
+            color: #8A7A82;
+            margin: 2px;
+        }
+
+        .ingredient-tag svg { width: 12px; height: 12px; }
+
+        /* 输入区域 */
+        .chat-input-area {
+            padding: 24px 32px;
+            background: linear-gradient(to top, #FFFFFF 80%, transparent);
+        }
+
+        .input-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--bg-primary);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 8px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--primary);
+            background: #FFFFFF;
+            box-shadow: 0 0 0 3px rgba(212, 188, 200, 0.15);
+        }
+
+        .input-action-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .input-action-btn:hover {
+            background: rgba(212, 188, 200, 0.1);
+            color: var(--primary);
+        }
+
+        .chat-textarea {
+            flex: 1;
+            border: none;
+            background: transparent;
+            resize: none;
+            max-height: 120px;
+            height: 24px;
+            font-size: 14px;
+            line-height: 24px;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        .send-btn {
+            background: var(--primary);
+            color: #FFFFFF;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .send-btn:hover { background: var(--accent); }
+
+        /* 图片预览 */
+        .image-preview {
+            display: flex;
+            gap: 8px;
+            padding: 8px 0;
+            flex-wrap: wrap;
+        }
+
+        .preview-item {
+            position: relative;
+            width: 60px;
+            height: 60px;
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            box-shadow: 0 10px 20px rgba(125, 102, 110, 0.08);
+            animation: fadeInUp 0.35s ease;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            border: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 10px;
+        }
+
+        .preview-remove:hover {
+            background: rgba(0,0,0,0.7);
+        }
+
+        /* 上传中状态 */
+        .uploading-indicator {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 12px;
+            background: rgba(212, 188, 200, 0.1);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .uploading-indicator::before {
+            content: '';
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(8px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* 搜索模式切换栏 */
+        .search-mode-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 16px;
+            background: rgba(212, 188, 200, 0.1);
+            border-radius: var(--radius-md);
+            margin-bottom: 8px;
+            border: 1px solid rgba(232, 221, 216, 0.88);
+        }
+
+        .search-mode-label {
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .search-mode-actions {
+            display: flex;
+            gap: 16px;
+        }
+
+        .search-mode-option {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .search-mode-option input[type="radio"] {
+            accent-color: var(--primary);
+            width: 16px;
+            height: 16px;
+        }
+
+        .search-mode-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .search-mode-close:hover {
+            background: rgba(0,0,0,0.05);
+            color: var(--text-primary);
+        }
+
+        .image-analysis-hint {
+            margin-top: 12px;
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, rgba(231,216,221,0.24), rgba(209,221,228,0.2));
+            border: 1px solid rgba(232, 221, 216, 0.92);
+        }
+
+        .image-analysis-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--primary-deep);
+            margin-bottom: 8px;
+        }
+
+        .image-analysis-copy {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .image-analysis-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .image-analysis-tag {
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.84);
+            border: 1px solid rgba(232, 221, 216, 0.88);
+            font-size: 11px;
+            color: var(--text-primary);
+        }
+
+        /* 图片搜索结果 */
+        .image-search-results {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-top: 12px;
+        }
+
+        .search-result-card {
+            background: var(--bg-primary);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .search-result-card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .search-result-image {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+            background: var(--border);
+        }
+
+        .search-result-info {
+            padding: 10px;
+        }
+
+        .search-result-name {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .search-result-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .search-result-price {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .search-result-similarity {
+            background: var(--success);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 11px;
+        }
+
+        .typing::after {
+            content: '▌';
+            color: var(--primary);
+            animation: blink 0.8s infinite;
+        }
+
+        @keyframes blink { 50% { opacity: 0; } }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateX(-50%) translateY(-20px); }
+            to { opacity: 1; transform: translateX(-50%) translateY(0); }
+        }
+
+        /* 组件样式 */
+        .section-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .section-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .section-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(232, 221, 216, 0.9);
+            background: rgba(255,255,255,0.75);
+        }
+
+        .brand-mark {
+            width: 40px;
+            height: 40px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, #C9A6B4 0%, #A6B4BF 100%);
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 15px;
+            font-weight: 700;
+            box-shadow: 0 10px 24px rgba(154, 121, 132, 0.18);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .brand-mark::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.28), transparent 60%);
+        }
+
+        .brand-card,
+        .sidebar-block {
+            background: rgba(255, 255, 255, 0.78);
+            border: 1px solid rgba(232, 221, 216, 0.95);
+            border-radius: 22px;
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .brand-card {
+            display: flex;
+            gap: 14px;
+            align-items: center;
+        }
+
+        .brand-copy h2 {
+            font-size: 16px;
+            margin-bottom: 4px;
+            letter-spacing: 0.01em;
+        }
+
+        .brand-copy p {
+            font-size: 12px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: rgba(167, 184, 170, 0.16);
+            color: #67796d;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .status-pill::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            border-radius: 999px;
+            background: #7d9e85;
+            box-shadow: 0 0 0 rgba(125, 158, 133, 0.34);
+            animation: statusPulse 2.2s ease-in-out infinite;
+        }
+
+        @keyframes statusPulse {
+            0% { box-shadow: 0 0 0 0 rgba(125, 158, 133, 0.34); }
+            70% { box-shadow: 0 0 0 8px rgba(125, 158, 133, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(125, 158, 133, 0); }
+        }
+
+        .header-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+        }
+
+        .welcome-shell {
+            display: grid;
+            gap: 14px;
+        }
+
+        .hero-note {
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(231, 216, 221, 0.62), rgba(209, 221, 228, 0.38));
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-note::after {
+            content: "";
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            right: -36px;
+            top: -48px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4), transparent 65%);
+            pointer-events: none;
+        }
+
+        .hero-note h3 {
+            font-size: 15px;
+            margin-bottom: 8px;
+        }
+
+        .hero-note p {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .scenario-chip-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .scenario-chip {
+            padding: 7px 12px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid rgba(232, 221, 216, 0.95);
+            font-size: 12px;
+            color: var(--primary-deep);
+        }
+
+        .onboarding-stage {
+            padding: 16px 18px;
+            border-radius: 22px;
+            background: rgba(255, 255, 255, 0.86);
+            border: 1px solid rgba(232, 221, 216, 0.92);
+            box-shadow: 0 10px 24px rgba(125, 102, 110, 0.06);
+            display: grid;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .onboarding-stage::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(255,255,255,0.26), transparent 50%);
+            pointer-events: none;
+        }
+
+        .onboarding-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .onboarding-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .onboarding-index {
+            font-size: 12px;
+            color: var(--primary-deep);
+            background: rgba(231, 216, 221, 0.7);
+            border: 1px solid rgba(232, 221, 216, 0.95);
+            padding: 6px 10px;
+            border-radius: 999px;
+        }
+
+        .dynamic-example {
+            display: grid;
+            gap: 8px;
+            min-height: 112px;
+            transition: opacity 0.22s ease, transform 0.22s ease;
+        }
+
+        .dynamic-example.is-switching {
+            opacity: 0.45;
+            transform: translateY(4px);
+        }
+
+        .example-kicker {
+            font-size: 12px;
+            color: var(--primary-deep);
+        }
+
+        .example-question {
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .example-answer {
+            font-size: 13px;
+            color: var(--text-secondary);
+            line-height: 1.75;
+        }
+
+        .example-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .example-btn {
+            border: 1px solid rgba(232, 221, 216, 0.95);
+            background: rgba(255, 255, 255, 0.92);
+            color: var(--text-primary);
+            border-radius: 999px;
+            padding: 10px 14px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .example-btn:hover {
+            border-color: rgba(185, 142, 156, 0.52);
+            color: var(--primary-deep);
+            transform: translateY(-1px);
+        }
+
+        .example-btn.pulse {
+            animation: pillPulse 0.8s ease;
+        }
+
+        @keyframes pillPulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 rgba(185, 142, 156, 0); }
+            45% { transform: scale(1.03); box-shadow: 0 10px 24px rgba(185, 142, 156, 0.18); }
+            100% { transform: scale(1); box-shadow: 0 0 0 rgba(185, 142, 156, 0); }
+        }
+
+        @keyframes breathingDot {
+            0%, 100% { opacity: .55; transform: scale(.92); }
+            50% { opacity: 1; transform: scale(1.12); }
+        }
+
+        .product-mini-card {
+            background: rgba(255, 255, 255, 0.82);
+            box-shadow: 0 8px 18px rgba(125, 102, 110, 0.06);
+        }
+
+        .product-mini-img,
+        .search-result-image {
+            background: linear-gradient(135deg, #eadde1 0%, #dce5ea 100%);
+        }
+
+        .sidebar-metrics {
+            display: grid;
+            gap: 10px;
+        }
+
+        .metric-card {
+            padding: 12px 14px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.76);
+            border: 1px solid rgba(232, 221, 216, 0.9);
+        }
+
+        .metric-label {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .metric-value {
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .list-item {
+            transition: all 0.2s ease;
+        }
+
+        .list-item:hover {
+            transform: translateX(2px);
+        }
+
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 12px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .list-item:hover { background: rgba(212, 188, 200, 0.08); }
+        .list-item.active { background: rgba(212, 188, 200, 0.15); }
+
+        .list-copy {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .list-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-primary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .list-subtitle {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-mini-card {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            margin-bottom: 10px;
+            position: relative;
+        }
+
+        .product-mini-img {
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-sm);
+            background: #EAEAEA;
+            object-fit: cover;
+        }
+
+        .product-mini-title {
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .product-mini-price {
+            font-size: 12px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .product-mini-meta {
+            font-size: 11px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            line-height: 1.45;
+        }
+
+        .mini-fav-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 1px solid rgba(232, 221, 216, 0.92);
+            background: rgba(255,255,255,0.9);
+            color: var(--text-secondary);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .mini-fav-btn.active {
+            color: var(--primary-deep);
+            background: rgba(231, 216, 221, 0.66);
+            border-color: rgba(185, 142, 156, 0.5);
+        }
+
+        .sidebar-empty {
+            padding: 14px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.64);
+            border: 1px dashed rgba(232, 221, 216, 0.96);
+            color: var(--text-secondary);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .tag {
+            background: rgba(212, 188, 200, 0.15);
+            color: #8A7A82;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            display: inline-block;
+            margin: 2px;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-left {
+                position: fixed;
+                left: -280px;
+                transition: left 0.3s ease;
+                z-index: 100;
+            }
+            .sidebar-left.show { left: 0; }
+            .chat-messages { padding: 16px 12px; }
+            .message-bubble { max-width: 90%; }
+            .chat-header { padding: 12px 16px; }
+            .chat-input-area { padding: 16px; }
+            .input-wrapper { padding: 6px; }
+            .hero-note { padding: 14px; }
+            .product-mini-card { padding: 10px; }
+            .product-mini-img { width: 40px; height: 40px; }
+            .decision-process { font-size: 13px; }
+            .citation-item { padding: 10px; }
+            .metric-card { padding: 14px; }
+            .metric-value { font-size: 24px; }
+            .quality-panel {
+                width: calc(100% - 36px);
+                right: 18px;
+                max-height: 70vh;
+            }
+        }
+        @media (max-width: 480px) {
+            .header-actions .icon-btn { width: 32px; height: 32px; }
+            .send-btn, .input-action-btn { width: 28px; height: 28px; }
+            .scenario-chip { font-size: 11px; padding: 5px 10px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 左侧栏 -->
+        <aside class="sidebar-left" id="sidebarLeft">
+            <div class="brand-card">
+                <div class="brand-mark">ro</div>
+                <div class="brand-copy">
+                    <h2>小 ro 导购</h2>
+                    <p>更懂护肤、美妆与细节偏好的多模态消费顾问</p>
+                </div>
+            </div>
+
+            <div class="sidebar-block">
+                <div class="section-head">
+                    <h3 class="section-title" style="margin-bottom:0;">对话历史</h3>
+                    <span class="section-meta" id="historyCount">0 条</span>
+                </div>
+                <div id="historyList"></div>
+            </div>
+
+            <div class="sidebar-block">
+                <div class="section-head">
+                    <h3 class="section-title" style="margin-bottom:0;">我的收藏</h3>
+                    <span class="section-meta" id="productCount">0 个</span>
+                </div>
+                <div id="productShelf"></div>
+            </div>
+        </aside>
+
+        <!-- 主对话区 -->
+        <main class="main-chat">
+            <header class="chat-header">
+                <div class="header-left">
+                    <button class="toggle-sidebar-btn" id="toggleSidebar" title="切换侧边栏">
+                        <i data-feather="sidebar" style="width: 18px; height: 18px;"></i>
+                    </button>
+                    <div>
+                        <div class="chat-title">小 ro 导购</div>
+                        <div class="header-subtitle">肤质咨询 · 图片识别 · 购买建议</div>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <div class="status-pill">支持图片咨询</div>
+                    <button class="icon-btn" id="clearBtn" title="清空对话">
+                        <i data-feather="trash-2" style="width: 18px; height: 18px;"></i>
+                    </button>
+                    <button class="icon-btn" id="tunerBtn" title="偏好设置">
+                        <i data-feather="sliders" style="width: 18px; height: 18px;"></i>
+                    </button>
+                    <div style="position: relative;">
+                        <div class="preference-panel" id="preferencePanel">
+                            <div style="font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 12px;">
+                                推荐偏好
+                            </div>
+                            <div class="panel-row">
+                                <span>严格匹配</span>
+                                <input type="checkbox" checked>
+                            </div>
+                            <div class="panel-row">
+                                <span>探索度</span>
+                                <input type="range" min="1" max="5" value="4" style="width: 80px;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="chat-messages" id="chatMessages">
+                <div class="message-wrapper ai">
+                    <div class="message-bubble">
+                        <div class="welcome-shell">
+                            <div class="hero-note">
+                                <h3>你好，我是小 ro。</h3>
+                                <p>告诉我你的肤质、预算、想解决的问题，或者直接发一张商品图，我会把信息整理成更好理解的护肤建议和购买判断。</p>
+                                <div class="scenario-chip-row">
+                                    <span class="scenario-chip">护肤搭配</span>
+                                    <span class="scenario-chip">成分判断</span>
+                                    <span class="scenario-chip">预算选择</span>
+                                    <span class="scenario-chip">换季维稳</span>
+                                    <span class="scenario-chip">底妆适配</span>
+                                </div>
+                            </div>
+                            <div class="onboarding-stage">
+                                <div class="onboarding-head">
+                                    <div class="onboarding-label">这样开始会更顺手</div>
+                                    <div class="onboarding-index" id="exampleIndex">01 / 04</div>
+                                </div>
+                                <div class="dynamic-example" id="dynamicExample">
+                                    <div class="example-kicker" id="exampleKicker">肤质咨询</div>
+                                    <div class="example-question" id="exampleQuestion">干敏肌想要抗初老精华，预算 1000 左右。</div>
+                                    <div class="example-answer" id="exampleAnswer">我会先判断肤质和诉求，再缩小到适合的精华类型，最后给你更明确的购买建议。</div>
+                                </div>
+                                <div class="example-actions">
+                                    <button class="example-btn demo-prompt-btn" data-prompt="干敏肌想要抗初老精华，预算1000左右">肤质 + 预算</button>
+                                    <button class="example-btn demo-prompt-btn" data-prompt="这款面霜适不适合换季泛红？">单品判断</button>
+                                    <button class="example-btn demo-prompt-btn" data-prompt="帮我对比兰蔻小黑瓶和小棕瓶">双品对比</button>
+                                    <button class="example-btn demo-prompt-btn" data-prompt="混油皮想找持妆粉底，通勤不想暗沉">底妆选择</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-input-area">
+                <!-- 图片预览区域 -->
+                <div class="image-preview" id="imagePreview"></div>
+
+                <!-- 图片提示 -->
+                <div class="search-mode-bar" id="searchModeBar" style="display: none;">
+                    <span class="search-mode-label">已添加图片，发送后我会先识别图片，再结合你的需求一起判断</span>
+                    <button class="search-mode-close" id="closeSearchMode">×</button>
+                </div>
+
+                <div class="input-wrapper">
+                    <button class="input-action-btn" id="imageUploadBtn" title="上传图片">
+                        <i data-feather="image" style="width: 18px; height: 18px;"></i>
+                    </button>
+                    <textarea class="chat-textarea" id="chatInput" placeholder="比如：油敏肌想找夏天通勤防晒，预算 300 以内" rows="1"></textarea>
+                    <button class="send-btn" id="sendBtn">
+                        <i data-feather="arrow-up" style="width: 16px; height: 16px;"></i>
+                    </button>
+                </div>
+
+                <!-- 隐藏的文件输入 -->
+                <input type="file" id="imageInput" accept="image/*" multiple style="display: none;">
+            </div>
+        </main>
+
+    </div>
+
+    <!-- 反馈弹窗 -->
+    <div class="feedback-modal" id="feedbackModal">
+        <div class="feedback-modal-content">
+            <div class="feedback-modal-title">您的反馈帮助我们改进</div>
+            <div class="feedback-rating" id="ratingStars">
+                <span class="rating-star" data-rating="1">★</span>
+                <span class="rating-star" data-rating="2">★</span>
+                <span class="rating-star" data-rating="3">★</span>
+                <span class="rating-star" data-rating="4">★</span>
+                <span class="rating-star" data-rating="5">★</span>
+            </div>
+            <textarea class="feedback-textarea" id="feedbackText" placeholder="请描述更多细节（可选）..."></textarea>
+            <div class="feedback-modal-actions">
+                <button class="feedback-modal-btn cancel" id="feedbackCancel">取消</button>
+                <button class="feedback-modal-btn submit" id="feedbackSubmit">提交反馈</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 初始化图标
+        feather.replace();
+
+        // DOM元素
+        const sidebarLeft = document.getElementById('sidebarLeft');
+        const toggleSidebar = document.getElementById('toggleSidebar');
+        const tunerBtn = document.getElementById('tunerBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const preferencePanel = document.getElementById('preferencePanel');
+        const chatInput = document.getElementById('chatInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const chatMessages = document.getElementById('chatMessages');
+        const imageUploadBtn = document.getElementById('imageUploadBtn');
+        const imageInput = document.getElementById('imageInput');
+        const imagePreview = document.getElementById('imagePreview');
+        const searchModeBar = document.getElementById('searchModeBar');
+        const closeSearchMode = document.getElementById('closeSearchMode');
+        const historyList = document.getElementById('historyList');
+        const productShelf = document.getElementById('productShelf');
+        const historyCount = document.getElementById('historyCount');
+        const productCount = document.getElementById('productCount');
+        const exampleIndex = document.getElementById('exampleIndex');
+        const dynamicExample = document.getElementById('dynamicExample');
+        const exampleKicker = document.getElementById('exampleKicker');
+        const exampleQuestion = document.getElementById('exampleQuestion');
+        const exampleAnswer = document.getElementById('exampleAnswer');
+
+        // 反馈相关元素
+        const feedbackModal = document.getElementById('feedbackModal');
+        const ratingStars = document.getElementById('ratingStars');
+        const feedbackText = document.getElementById('feedbackText');
+        const feedbackCancel = document.getElementById('feedbackCancel');
+        const feedbackSubmit = document.getElementById('feedbackSubmit');
+
+        // 存储选中的文件
+        let selectedFiles = [];
+        let uploadedImages = [];
+        let currentFeedbackMessageId = null;
+        let currentFeedbackType = null;
+        let currentSessionId = null;
+        const messageRecords = new Map();
+        const initialChatMarkup = chatMessages.innerHTML;
+        const onboardingExamples = [
+            {
+                kicker: '肤质咨询',
+                question: '干敏肌想要抗初老精华，预算 1000 左右。',
+                answer: '我会先判断肤质和诉求，再缩小到适合的精华类型，最后给你更明确的购买建议。'
+            },
+            {
+                kicker: '单品判断',
+                question: '这款面霜适不适合换季泛红？',
+                answer: '我会结合成分、肤感和常见刺激点，告诉你它适不适合现在的状态。'
+            },
+            {
+                kicker: '双品对比',
+                question: '帮我对比兰蔻小黑瓶和小棕瓶。',
+                answer: '我会按肤质适配、核心功效、使用场景和预算差异，把选择逻辑讲清楚。'
+            },
+            {
+                kicker: '图片咨询',
+                question: '我拍了一张商品图，想知道它适不适合自己。',
+                answer: '我会先识别图片里的品牌、品类和关键信息，再把结论翻译成更好理解的建议。'
+            },
+            {
+                kicker: '美妆轻扩展',
+                question: '混油皮想找持妆粉底，通勤到晚上也别暗沉。',
+                answer: '我会优先看底妆妆效、持妆稳定度和肤质适配，再告诉你更适合雾面还是微光泽路线。'
+            }
+        ];
+        let onboardingTimer = null;
+        let onboardingIndex = 0;
+        const IMAGE_ONLY_PROMPT = '请结合我上传的图片，识别这件商品，并判断它更适合什么肤质、场景和需求。';
+        const STORAGE_KEYS = {
+            currentSession: 'lumi_current_session_id',
+            sessions: 'lumi_sessions_v2',
+            products: 'lumi_recent_products_v2'
+        };
+        const PRODUCT_DISPLAY_OVERRIDES = {
+            '安热沙金瓶防晒': {
+                price_label: '60ml 298r / 90ml 398r',
+                price_source: '淘宝官网价格'
+            },
+            '兰蔻空气感防晒': {
+                price_label: '30ml 235r / 50ml 345r',
+                price_source: '淘宝官网价格'
+            },
+            '理肤泉防晒': {
+                price_label: '50ml 135r 起',
+                price_source: '天猫旗舰店'
+            },
+            '雅诗兰黛DW持妆粉底液': {
+                image_url: '/static/product-images/estee-lauder-dw-foundation.webp',
+                image_verified: true,
+                price_label: '30ml 361r 起',
+                price_source: '别样海外购抓取，色号不同有浮动'
+            },
+            '阿玛尼权力粉底液': {
+                image_url: '/static/product-images/armani-power-fabric.jpg',
+                image_verified: true,
+                price_label: '30ml 359r 起',
+                price_source: '别样海外购抓取'
+            },
+            'NARS裸光蜜粉饼': {
+                image_url: '/static/product-images/nars-light-reflecting-pressed-powder.webp',
+                image_verified: true,
+                price_label: '10g 301r 起',
+                price_source: '别样海外购抓取'
+            },
+            'YSL小金条细管口红': {
+                price_label: '369r 起',
+                price_source: '别样海外购抓取'
+            },
+            '兰蔻小黑瓶精华': {
+                price_label: '50ml 1080r 起',
+                price_source: '官网价格'
+            },
+            '雅诗兰黛小棕瓶精华': {
+                price_label: '30ml 960r / 50ml 1580r',
+                price_source: '官网价格'
+            },
+            'SK-II神仙水': {
+                price_label: '230ml 1690r 起',
+                price_source: '官网价格'
+            },
+            '科颜氏高保湿面霜': {
+                price_label: '50ml 580r / 125ml 950r',
+                price_source: '官网价格'
+            },
+            '海蓝之谜面霜': {
+                price_label: '30ml 2680r / 60ml 4580r',
+                price_source: '官网价格'
+            },
+            '悦木之源菌菇水': {
+                price_label: '200ml 180r / 400ml 320r',
+                price_source: '官网价格'
+            },
+            '贝德玛粉水': {
+                price_label: '500ml 128r 起',
+                price_source: '官网价格'
+            }
+        };
+        const CITATION_USE_LABELS = {
+            product: '用来核对商品与价格',
+            knowledge: '用来支撑成分与功效',
+            faq: '用来回答常见疑问',
+            review: '用来补充真实体验',
+            guide: '用来整理使用建议',
+            pitfall: '用来提示风险点'
+        };
+        const SHOW_USER_DECISION_PROCESS = false;
+
+        function escapeHtml(value) {
+            return String(value || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function buildProductPlaceholder(label = '商品', tone = 'rose') {
+            const palette = tone === 'blue'
+                ? { bg: '#DDE6EA', fg: '#9CB0BC', text: '#5A6972', icon: '#7A8E9C' }
+                : { bg: '#E9D9DF', fg: '#C49AAA', text: '#765863', icon: '#D4AAB8' };
+
+            const shortLabel = escapeHtml(label).slice(0, 6) || '商品';
+
+            // 根据商品类型显示不同图标
+            const iconPath = 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5';
+
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 120">
+                    <defs>
+                        <linearGradient id="grad-${tone}" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" style="stop-color:${palette.bg};stop-opacity:1" />
+                            <stop offset="100%" style="stop-color:${palette.fg};stop-opacity:0.6" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="160" height="120" rx="18" fill="url(#grad-${tone})"/>
+                    <circle cx="80" cy="50" r="28" fill="${palette.icon}" opacity="0.25"/>
+                    <path d="${iconPath}" fill="none" stroke="${palette.icon}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" transform="translate(60, 32) scale(1.2)"/>
+                    <text x="80" y="98" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, sans-serif" font-size="13" font-weight="500" fill="${palette.text}">${shortLabel}</text>
+                </svg>
+            `;
+            return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
+        }
+
+        function getProductDisplayMeta(product) {
+            const rawName = String(product?.name || '').trim();
+            const matchKey = Object.keys(PRODUCT_DISPLAY_OVERRIDES)
+                .find(key => rawName.includes(key) || key.includes(rawName));
+            return matchKey ? PRODUCT_DISPLAY_OVERRIDES[matchKey] : {};
+        }
+
+        function getProductImageSrc(product, tone = 'rose') {
+            const displayMeta = getProductDisplayMeta(product);
+            if (displayMeta.image_verified && displayMeta.image_url) return displayMeta.image_url;
+            return buildProductPlaceholder(product?.name || '商品', tone);
+        }
+
+        function getProductImageState(product) {
+            const displayMeta = getProductDisplayMeta(product);
+            return {
+                verified: Boolean(displayMeta.image_verified && displayMeta.image_url),
+                note: displayMeta.image_verified ? '真实商品图' : '商品图'
+            };
+        }
+
+        function formatCurrency(value) {
+            if (value === null || value === undefined || value === '') return '价格待确认';
+            const numberValue = Number(value);
+            if (Number.isNaN(numberValue)) return `¥ ${escapeHtml(value)}`;
+            return `¥ ${numberValue.toLocaleString('zh-CN', { maximumFractionDigits: 0 })}`;
+        }
+
+        function formatProductPrice(product, compact = false) {
+            const displayMeta = getProductDisplayMeta(product);
+            if (displayMeta.price_label) {
+                if (compact && displayMeta.price_label.length > 14) {
+                    return displayMeta.price_label.replace(/\s*\/\s*/, ' / ');
+                }
+                return displayMeta.price_label;
+            }
+            return formatCurrency(product?.price);
+        }
+
+        function formatProductPriceMeta(product) {
+            const displayMeta = getProductDisplayMeta(product);
+            return displayMeta.price_source ? escapeHtml(displayMeta.price_source) : '';
+        }
+
+        function renderInlineMarkdown(text) {
+            return escapeHtml(text)
+                .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+                .replace(/`([^`]+)`/g, '<code>$1</code>');
+        }
+
+        function renderAssistantMarkdown(text) {
+            const normalized = String(text || '').replace(/\r\n/g, '\n').trim();
+            if (!normalized) return '';
+
+            const lines = normalized.split('\n');
+            const htmlParts = [];
+            let unorderedItems = [];
+            let orderedItems = [];
+
+            const flushLists = () => {
+                if (unorderedItems.length) {
+                    htmlParts.push(`<ul>${unorderedItems.map(item => `<li>${item}</li>`).join('')}</ul>`);
+                    unorderedItems = [];
+                }
+                if (orderedItems.length) {
+                    htmlParts.push(`<ol>${orderedItems.map(item => `<li>${item}</li>`).join('')}</ol>`);
+                    orderedItems = [];
+                }
+            };
+
+            lines.forEach(line => {
+                const trimmed = line.trim();
+                if (!trimmed) {
+                    flushLists();
+                    return;
+                }
+
+                const h3Match = trimmed.match(/^###\s+(.*)$/);
+                const h2Match = trimmed.match(/^##\s+(.*)$/);
+                const orderedMatch = trimmed.match(/^\d+\.\s+(.*)$/);
+                const unorderedMatch = trimmed.match(/^[-*]\s+(.*)$/);
+
+                if (h3Match) {
+                    flushLists();
+                    htmlParts.push(`<h3>${renderInlineMarkdown(h3Match[1])}</h3>`);
+                    return;
+                }
+
+                if (h2Match) {
+                    flushLists();
+                    htmlParts.push(`<h2>${renderInlineMarkdown(h2Match[1])}</h2>`);
+                    return;
+                }
+
+                if (unorderedMatch) {
+                    orderedItems = [];
+                    unorderedItems.push(renderInlineMarkdown(unorderedMatch[1]));
+                    return;
+                }
+
+                if (orderedMatch) {
+                    unorderedItems = [];
+                    orderedItems.push(renderInlineMarkdown(orderedMatch[1]));
+                    return;
+                }
+
+                flushLists();
+                htmlParts.push(`<p>${renderInlineMarkdown(trimmed)}</p>`);
+            });
+
+            flushLists();
+            return `<div class="message-markdown">${htmlParts.join('')}</div>`;
+        }
+
+        function normalizePercent(value, fallback = 0.78) {
+            const raw = Number(value ?? fallback);
+            const normalized = raw > 1 ? raw / 100 : raw;
+            return Math.max(0, Math.min(1, normalized));
+        }
+
+        function cleanTitle(value) {
+            return escapeHtml(String(value || '').replace(/^[^\u4e00-\u9fa5a-zA-Z0-9]+/, '').trim());
+        }
+
+        function getCitationUseLabel(citation) {
+            return CITATION_USE_LABELS[citation?.type] || '用来支撑本轮判断';
+        }
+
+        function getCitationSourceMeta(citation) {
+            if (citation?.type === 'product') return '点击可查看商品详情';
+            if (citation?.type === 'knowledge') return '来自知识库切片摘要';
+            if (citation?.type === 'review') return '来自体验与反馈摘要';
+            if (citation?.type === 'faq') return '来自问答资料';
+            return '当前展示的是本轮命中的摘要片段';
+        }
+
+        function summarizeValue(value) {
+            if (value === null || value === undefined || value === '') return '';
+            if (Array.isArray(value)) {
+                return value.slice(0, 3).map(item => typeof item === 'object' ? item.name || item.title || JSON.stringify(item) : item).join('、');
+            }
+            if (typeof value === 'object') {
+                const entries = Object.entries(value).filter(([, v]) => v !== null && v !== undefined && v !== '');
+                return entries.slice(0, 3).map(([k, v]) => `${k}: ${Array.isArray(v) ? v.slice(0, 2).join('、') : v}`).join(' · ');
+            }
+            return String(value);
+        }
+
+        function truncateText(value, length = 20) {
+            const text = String(value || '').trim();
+            return text.length > length ? `${text.slice(0, length)}...` : text;
+        }
+
+        function loadStoredJson(key, fallback) {
+            try {
+                const value = localStorage.getItem(key);
+                return value ? JSON.parse(value) : fallback;
+            } catch (error) {
+                console.warn('loadStoredJson failed', key, error);
+                return fallback;
+            }
+        }
+
+        function saveStoredJson(key, value) {
+            localStorage.setItem(key, JSON.stringify(value));
+        }
+
+        function createSessionId() {
+            return 'session_' + Date.now() + '_' + Math.random().toString(36).slice(2, 10);
+        }
+
+        function formatTimeLabel(value) {
+            const date = value ? new Date(value) : new Date();
+            const now = new Date();
+            const diffMinutes = Math.floor((now - date) / 60000);
+            if (diffMinutes < 1) return '刚刚';
+            if (diffMinutes < 60) return `${diffMinutes} 分钟前`;
+            if (diffMinutes < 24 * 60) return `${Math.floor(diffMinutes / 60)} 小时前`;
+            return `${date.getMonth() + 1}/${date.getDate()}`;
+        }
+
+        function getStoredSessions() {
+            return loadStoredJson(STORAGE_KEYS.sessions, []);
+        }
+
+        function saveStoredSessions(sessions) {
+            saveStoredJson(STORAGE_KEYS.sessions, sessions.slice(0, 8));
+        }
+
+        function getStoredProducts() {
+            return loadStoredJson(STORAGE_KEYS.products, []);
+        }
+
+        function saveStoredProducts(products) {
+            saveStoredJson(STORAGE_KEYS.products, products.slice(0, 8));
+        }
+
+        function applyExample(example, index) {
+            if (!dynamicExample || !exampleIndex) return;
+            dynamicExample.classList.add('is-switching');
+            setTimeout(() => {
+                exampleKicker.textContent = example.kicker;
+                exampleQuestion.textContent = example.question;
+                exampleAnswer.textContent = example.answer;
+                exampleIndex.textContent = `${String(index + 1).padStart(2, '0')} / ${String(onboardingExamples.length).padStart(2, '0')}`;
+                dynamicExample.classList.remove('is-switching');
+            }, 120);
+        }
+
+        function startOnboardingRotation() {
+            if (!dynamicExample) return;
+            if (onboardingTimer) clearInterval(onboardingTimer);
+            onboardingTimer = setInterval(() => {
+                onboardingIndex = (onboardingIndex + 1) % onboardingExamples.length;
+                applyExample(onboardingExamples[onboardingIndex], onboardingIndex);
+            }, 3800);
+        }
+
+        function seedInputPrompt(prompt) {
+            chatInput.value = prompt;
+            chatInput.dispatchEvent(new Event('input'));
+            chatInput.focus();
+        }
+
+        function pulseExampleButton(prompt) {
+            const targetBtn = Array.from(document.querySelectorAll('.demo-prompt-btn'))
+                .find(btn => btn.dataset.prompt === prompt);
+            if (!targetBtn) return;
+            targetBtn.classList.remove('pulse');
+            void targetBtn.offsetWidth;
+            targetBtn.classList.add('pulse');
+        }
+
+        function rememberMessageRecord(messageId, record) {
+            if (!messageId) return;
+            messageRecords.set(messageId, {
+                ...messageRecords.get(messageId),
+                ...record
+            });
+        }
+
+        function renderUserMessageContent(text, images) {
+            const displayText = text === IMAGE_ONLY_PROMPT ? '' : text;
+            const safeText = escapeHtml(displayText).replace(/\n/g, '<br>');
+            const imageHtml = (images || []).map(img =>
+                `<img src="${img.dataUrl}" alt="${escapeHtml(img.name)}" style="max-width:200px;border-radius:12px;margin-top:10px;display:block;">`
+            ).join('');
+
+            if (safeText && imageHtml) {
+                return `${safeText}<div>${imageHtml}</div>`;
+            }
+
+            if (safeText) return safeText;
+            if (imageHtml) return imageHtml;
+            return '';
+        }
+
+        function inferSessionTitle(text, images = []) {
+            if (text && text.trim()) return truncateText(text.replace(/\s+/g, ' '), 18);
+            if (images.length) return `图片咨询 · ${truncateText(images[0].name || '未命名图片', 14)}`;
+            return '新的咨询';
+        }
+
+        function getSessionId() {
+            if (!currentSessionId) {
+                currentSessionId = localStorage.getItem(STORAGE_KEYS.currentSession) || createSessionId();
+                localStorage.setItem(STORAGE_KEYS.currentSession, currentSessionId);
+            }
+            return currentSessionId;
+        }
+
+        function setCurrentSession(sessionId) {
+            currentSessionId = sessionId;
+            localStorage.setItem(STORAGE_KEYS.currentSession, sessionId);
+        }
+
+        function restoreWelcomeState() {
+            chatMessages.innerHTML = initialChatMarkup;
+            feather.replace();
+        }
+
+        function saveCurrentSnapshot(overrides = {}) {
+            const sessionId = getSessionId();
+            const sessions = getStoredSessions();
+            const activeIndex = sessions.findIndex(item => item.id === sessionId);
+            const activeItem = activeIndex >= 0 ? sessions[activeIndex] : { id: sessionId, createdAt: new Date().toISOString() };
+            const updatedItem = {
+                ...activeItem,
+                title: overrides.title || activeItem.title || '新的咨询',
+                summary: overrides.summary || activeItem.summary || '等待进一步推荐',
+                updatedAt: new Date().toISOString(),
+                snapshot: chatMessages.innerHTML
+            };
+
+            if (activeIndex >= 0) {
+                sessions.splice(activeIndex, 1);
+            }
+            sessions.unshift(updatedItem);
+            saveStoredSessions(sessions);
+            renderHistoryList();
+        }
+
+        function activateSession(sessionId) {
+            const sessions = getStoredSessions();
+            const target = sessions.find(item => item.id === sessionId);
+            if (!target) return;
+            setCurrentSession(sessionId);
+            chatMessages.innerHTML = target.snapshot || initialChatMarkup;
+            feather.replace();
+            renderHistoryList();
+        }
+
+        function createFreshSession() {
+            setCurrentSession(createSessionId());
+            restoreWelcomeState();
+            renderHistoryList();
+        }
+
+        function renderHistoryList() {
+            const sessions = getStoredSessions();
+            historyCount.textContent = `${sessions.length} 条`;
+
+            if (!sessions.length) {
+                historyList.innerHTML = '<div class="sidebar-empty">这里会记住最近几轮咨询，方便你随时回到刚才那条判断继续聊。</div>';
+                return;
+            }
+
+            historyList.innerHTML = sessions.map(session => `
+                <div class="list-item ${session.id === getSessionId() ? 'active' : ''}" onclick="activateSession('${escapeHtml(session.id)}')">
+                    <i data-feather="message-square" style="width:16px;height:16px;"></i>
+                    <div class="list-copy">
+                        <div class="list-title">${escapeHtml(session.title || '新的咨询')}</div>
+                        <div class="list-subtitle">${escapeHtml(session.summary || '等待进一步推荐')} · ${formatTimeLabel(session.updatedAt)}</div>
+                    </div>
+                </div>
+            `).join('');
+            feather.replace();
+        }
+
+        function toggleFavoriteProduct(productId) {
+            const items = getStoredProducts();
+            const updated = items.map(item => item.id === productId ? { ...item, favorite: !item.favorite } : item)
+                .sort((a, b) => Number(b.favorite) - Number(a.favorite) || new Date(b.updatedAt) - new Date(a.updatedAt));
+            saveStoredProducts(updated);
+            renderProductShelf();
+        }
+
+        function saveProductsToShelf(products) {
+            const existing = getStoredProducts();
+            const merged = [...existing];
+            products.slice(0, 6).forEach(product => {
+                const current = merged.find(item => item.id === product.id);
+                const next = {
+                    id: product.id,
+                    name: product.name,
+                    brand: product.brand,
+                    category: product.category,
+                    price: product.price,
+                    image_url: product.image_url,
+                    favorite: current?.favorite || false,
+                    updatedAt: new Date().toISOString()
+                };
+                if (current) {
+                    Object.assign(current, next);
+                } else {
+                    merged.unshift(next);
+                }
+            });
+            merged.sort((a, b) => Number(b.favorite) - Number(a.favorite) || new Date(b.updatedAt) - new Date(a.updatedAt));
+            saveStoredProducts(merged);
+            renderProductShelf();
+        }
+
+        function renderProductShelf() {
+            const items = getStoredProducts().filter(item => item.favorite);
+            productCount.textContent = `${items.length} 个`;
+
+            if (!items.length) {
+                productShelf.innerHTML = `
+                    <div class="sidebar-empty" style="padding: 48px 24px; text-align: center;">
+                        <div style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 8px;">还没有收藏</div>
+                        <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.6;">看到想继续对比的商品，可以先收藏下来</div>
+                    </div>
+                `;
+                return;
+            }
+
+            // 按收藏时间倒序排列
+            items.sort((a, b) => new Date(b.updatedAt) - new Date(a.updatedAt));
+
+            productShelf.innerHTML = items.slice(0, 6).map((item, index) => `
+                <div class="product-mini-card" onclick="window.open('/api/v1/search/products/${escapeHtml(item.id)}', '_blank')">
+                    <button class="mini-fav-btn active" onclick="event.stopPropagation(); toggleFavoriteProduct(${Number(item.id)});">
+                        <i data-feather="heart" style="width:13px;height:13px;"></i>
+                    </button>
+                    <img src="${getProductImageSrc(item, index % 2 ? 'blue' : 'rose')}"
+                         alt="${escapeHtml(item.name || '商品')}"
+                         class="product-mini-img"
+                         onerror="this.src='${buildProductPlaceholder('商品', index % 2 ? 'blue' : 'rose')}'">
+                    <div>
+                        <div class="product-mini-title">${escapeHtml(item.name || '推荐商品')}</div>
+                        <div class="product-mini-price">${escapeHtml(formatProductPrice(item, true))}</div>
+                        <div class="product-mini-meta">${escapeHtml([item.brand, item.category].filter(Boolean).join(' · ') || '护肤')}</div>
+                    </div>
+                </div>
+            `).join('');
+            feather.replace();
+        }
+
+        // ==================== 反馈功能 ====================
+
+        // 评分星星交互
+        let currentRating = 0;
+        ratingStars.querySelectorAll('.rating-star').forEach(star => {
+            star.addEventListener('click', () => {
+                currentRating = parseInt(star.dataset.rating);
+                updateStars();
+            });
+            star.addEventListener('mouseenter', () => {
+                const rating = parseInt(star.dataset.rating);
+                highlightStars(rating);
+            });
+        });
+
+        ratingStars.addEventListener('mouseleave', () => {
+            updateStars();
+        });
+
+        function highlightStars(rating) {
+            ratingStars.querySelectorAll('.rating-star').forEach((star, index) => {
+                star.classList.toggle('active', index < rating);
+            });
+        }
+
+        function updateStars() {
+            highlightStars(currentRating);
+        }
+
+        // 显示反馈弹窗
+        function showFeedbackModal(messageId, feedbackType) {
+            currentFeedbackMessageId = messageId;
+            currentFeedbackType = feedbackType;
+            currentRating = feedbackType === 'thumbs_up' ? 5 : 1;
+            updateStars();
+            feedbackText.value = '';
+            feedbackModal.classList.add('show');
+        }
+
+        // 关闭反馈弹窗
+        feedbackCancel.addEventListener('click', () => {
+            feedbackModal.classList.remove('show');
+        });
+
+        // 点击背景关闭
+        feedbackModal.addEventListener('click', (e) => {
+            if (e.target === feedbackModal) {
+                feedbackModal.classList.remove('show');
+            }
+        });
+
+        // 提交反馈
+        feedbackSubmit.addEventListener('click', async () => {
+            const record = messageRecords.get(currentFeedbackMessageId) || {};
+            const feedbackData = {
+                session_id: getSessionId(),
+                message_id: currentFeedbackMessageId,
+                user_message: record.user_message || '',
+                ai_response: record.ai_response || '',
+                feedback_type: currentFeedbackType,
+                rating: currentRating,
+                feedback_text: feedbackText.value.trim(),
+                response_time_ms: record.response_time_ms || null,
+                retrieval_sources: record.retrieval_sources || []
+            };
+
+            try {
+                const response = await fetch('/api/v1/evaluation/feedback', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(feedbackData)
+                });
+
+                if (response.ok) {
+                    // 显示成功提示
+                    showNotification('感谢您的反馈！');
+                }
+            } catch (error) {
+                console.error('反馈提交失败:', error);
+            }
+
+            feedbackModal.classList.remove('show');
+        });
+
+        // 为AI消息添加反馈按钮
+        function addFeedbackButtons(messageWrapper, messageId) {
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'message-feedback';
+            feedbackDiv.innerHTML = `
+                <button class="feedback-btn thumbs-up" data-type="thumbs_up">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+                    </svg>
+                    有帮助
+                </button>
+                <button class="feedback-btn thumbs-down" data-type="thumbs_down">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3zm7-13h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
+                    </svg>
+                    无帮助
+                </button>
+            `;
+
+            // 绑定事件
+            feedbackDiv.querySelectorAll('.feedback-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const type = btn.dataset.type;
+                    // 切换激活状态
+                    feedbackDiv.querySelectorAll('.feedback-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    // 显示反馈弹窗
+                    showFeedbackModal(messageId, type);
+                });
+            });
+
+            messageWrapper.appendChild(feedbackDiv);
+        }
+
+        // 显示通知
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: var(--success);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 24px;
+                font-size: 14px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+                z-index: 2000;
+                animation: slideDown 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2000);
+        }
+
+        // 生成消息ID
+        function generateMessageId() {
+            return 'msg_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        // ==================== 图片上传功能 ====================
+
+        // 点击图片上传按钮
+        imageUploadBtn.addEventListener('click', () => {
+            imageInput.click();
+        });
+
+        // 图片选择变化
+        imageInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+
+        // 处理文件
+        async function handleFiles(files) {
+            for (let file of files) {
+                await handleImageFile(file);
+            }
+        }
+
+        // 处理图片文件
+        async function handleImageFile(file) {
+            // 验证文件类型
+            if (!file.type.startsWith('image/')) {
+                alert('请选择图片文件');
+                return;
+            }
+
+            // 验证文件大小（10MB）
+            if (file.size > 10 * 1024 * 1024) {
+                alert('图片大小不能超过10MB');
+                return;
+            }
+
+            // 创建预览
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const imageId = 'img_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+                const previewItem = createPreviewItem(e.target.result, file.name, imageId);
+                imagePreview.appendChild(previewItem);
+
+                // 保存到已上传列表
+                uploadedImages.push({
+                    id: imageId,
+                    file: file,
+                    dataUrl: e.target.result,
+                    name: file.name
+                });
+
+                // 显示搜索模式切换栏
+                if (uploadedImages.length > 0) {
+                    searchModeBar.style.display = 'flex';
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // 关闭搜索模式栏
+        closeSearchMode.addEventListener('click', () => {
+            searchModeBar.style.display = 'none';
+        });
+
+        // 创建预览项
+        function createPreviewItem(dataUrl, fileName, imageId) {
+            const div = document.createElement('div');
+            div.className = 'preview-item';
+            div.dataset.imageId = imageId;
+            div.innerHTML = `
+                <img src="${dataUrl}" alt="${fileName}">
+                <button class="preview-remove" type="button">×</button>
+            `;
+            div.querySelector('.preview-remove').addEventListener('click', () => {
+                uploadedImages = uploadedImages.filter(item => item.id !== imageId);
+                div.remove();
+                if (uploadedImages.length === 0) {
+                    searchModeBar.style.display = 'none';
+                }
+            });
+            return div;
+        }
+
+        // 上传图片到服务器
+        async function uploadImage(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch('/api/v1/upload/image', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) {
+                    throw new Error('上传失败');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('图片上传失败:', error);
+                throw error;
+            }
+        }
+
+        async function buildImageContext(imageData) {
+            if (!imageData?.file) return { prompt: '', analysis: null };
+
+            try {
+                const formData = new FormData();
+                formData.append('file', imageData.file);
+                formData.append('top_k', '3');
+                formData.append('enable_ocr', 'true');
+
+                const response = await fetch('/api/v1/image-search/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('图片识别失败');
+
+                const result = await response.json();
+                const clues = [];
+                const analysis = result?.analysis || null;
+
+                if (result?.ocr_info?.text) {
+                    clues.push(`图片文字：${String(result.ocr_info.text).replace(/\s+/g, ' ').slice(0, 80)}`);
+                }
+
+                if (result?.ocr_info?.key_info && Object.keys(result.ocr_info.key_info).length) {
+                    const keyInfo = Object.entries(result.ocr_info.key_info)
+                        .slice(0, 4)
+                        .map(([key, value]) => `${key}:${value}`)
+                        .join('，');
+                    if (keyInfo) clues.push(`关键信息：${keyInfo}`);
+                }
+
+                if (Array.isArray(result?.results) && result.results.length) {
+                    const candidates = result.results
+                        .slice(0, 3)
+                        .map(item => [item.brand, item.name].filter(Boolean).join(' '))
+                        .filter(Boolean)
+                        .join('；');
+                    if (candidates) clues.push(`可能相关商品：${candidates}`);
+                }
+
+                if (analysis?.summary) {
+                    clues.push(`图片分析：${analysis.summary}`);
+                }
+
+                return {
+                    prompt: clues.join('。'),
+                    analysis
+                };
+            } catch (error) {
+                console.warn('buildImageContext failed:', error);
+                return { prompt: '', analysis: null };
+            }
+        }
+
+        function composeImagePrompt(userText, imageContextResult) {
+            const base = userText?.trim() || imageContextResult?.analysis?.prompt_seed || IMAGE_ONLY_PROMPT;
+            const extraPrompt = imageContextResult?.prompt || '';
+            if (!extraPrompt) return base;
+            return `${base}\n\n补充图片线索：${extraPrompt}`;
+        }
+
+        function renderImageAnalysisHint(analysis) {
+            if (!analysis) return '';
+            const focusText = (analysis.focus_points || []).slice(0, 2).join('；');
+            const tags = [
+                analysis.image_type === 'ingredient_label' ? '成分表' : analysis.image_type === 'packaging_label' ? '包装信息' : '商品外观',
+                analysis.brand,
+                analysis.category,
+                analysis.spf ? `SPF ${analysis.spf}` : '',
+                analysis.pa || '',
+                analysis.shade ? `色号 ${analysis.shade}` : ''
+            ].filter(Boolean).slice(0, 5);
+
+            return `
+                <div class="image-analysis-hint">
+                    <div class="image-analysis-label">我会重点这样看这张图</div>
+                    <div class="image-analysis-copy">${escapeHtml(analysis.summary || '我会先识别图片类型，再结合文字和候选商品一起判断。')}${focusText ? `<br><br>${escapeHtml(focusText)}` : ''}</div>
+                    ${tags.length ? `
+                        <div class="image-analysis-tags">
+                            ${tags.map(tag => `<span class="image-analysis-tag">${escapeHtml(tag)}</span>`).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+        }
+
+        // 添加系统消息
+        function addSystemMessage(text) {
+            const div = document.createElement('div');
+            div.className = 'message-wrapper ai';
+            div.innerHTML = `<div class="message-bubble" style="font-size:13px;color:var(--text-secondary);">${text}</div>`;
+            chatMessages.appendChild(div);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            saveCurrentSnapshot();
+        }
+
+        // ==================== 原有功能 ====================
+
+        // 决策过程折叠功能
+        function togglePipeline(header) {
+            const root = header.closest('.decision-process');
+            const content = root?.querySelector('.pipeline-content') || header.nextElementSibling;
+            const meta = root?.querySelector('.pipeline-meta');
+            const toggle = header.querySelector('.pipeline-toggle');
+            const isHidden = content.style.display === 'none';
+
+            if (isHidden) {
+                content.style.display = 'grid';
+                if (meta) meta.style.display = 'flex';
+                toggle.classList.add('open');
+            } else {
+                content.style.display = 'none';
+                if (meta) meta.style.display = 'none';
+                toggle.classList.remove('open');
+            }
+        }
+
+        // 侧边栏折叠
+        toggleSidebar.addEventListener('click', () => {
+            const isMobile = window.innerWidth <= 768;
+            if (isMobile) {
+                sidebarLeft.classList.toggle('show');
+            } else {
+                sidebarLeft.classList.toggle('collapsed');
+            }
+        });
+
+        // 点击主区域关闭移动端侧边栏
+        document.querySelector('.main-chat')?.addEventListener('click', () => {
+            if (window.innerWidth <= 768 && sidebarLeft.classList.contains('show')) {
+                sidebarLeft.classList.remove('show');
+            }
+        });
+
+        // 偏好面板
+        tunerBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            preferencePanel.classList.toggle('show');
+        });
+
+        document.addEventListener('click', () => {
+            preferencePanel.classList.remove('show');
+        });
+
+        // 清空对话
+        clearBtn.addEventListener('click', () => {
+            if (confirm('确定要清空对话吗？')) {
+                imagePreview.innerHTML = '';
+                uploadedImages = [];
+                chatInput.value = '';
+                chatInput.style.height = '24px';
+                searchModeBar.style.display = 'none';
+                createFreshSession();
+            }
+        });
+
+        // 输入框自适应
+        chatInput.addEventListener('input', function() {
+            this.style.height = '24px';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // 发送消息
+        sendBtn.addEventListener('click', async () => {
+            const text = chatInput.value.trim();
+            const hasImages = uploadedImages.length > 0;
+
+            if (!text && !hasImages) return;
+
+            let effectiveText = text;
+            let imageHintHtml = '';
+            if (hasImages) {
+                const imageContextResult = await buildImageContext(uploadedImages[0]);
+                effectiveText = composeImagePrompt(text, imageContextResult);
+                imageHintHtml = renderImageAnalysisHint(imageContextResult.analysis);
+            }
+
+            await sendChatMessage(effectiveText, uploadedImages, text, imageHintHtml);
+
+            // 清空输入和预览
+            chatInput.value = '';
+            chatInput.style.height = '24px';
+            imagePreview.innerHTML = '';
+            searchModeBar.style.display = 'none';
+            const imagesToSend = [...uploadedImages];
+            uploadedImages = [];
+        });
+
+        // 发送聊天消息
+        async function sendChatMessage(text, images, displayText = text, extraHtml = '') {
+            const visibleText = displayText?.trim() ? displayText : '';
+            const sessionTitle = inferSessionTitle(visibleText || text, images);
+
+            // 添加用户消息
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message-wrapper user';
+            userDiv.innerHTML = `<div class="message-bubble">${renderUserMessageContent(visibleText, images)}${extraHtml}</div>`;
+            chatMessages.appendChild(userDiv);
+            saveCurrentSnapshot({ title: sessionTitle, summary: truncateText(visibleText || '图片咨询', 24) });
+
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            // 显示输入状态
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message-wrapper ai typing';
+            typingDiv.innerHTML = '<div class="message-bubble"></div>';
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                // 调用流式API
+                await sendStreamingMessage(text, images, sessionTitle);
+            } catch (error) {
+                typingDiv.remove();
+                addSystemMessage(`抱歉，发生了错误：${escapeHtml(error.message || '网络请求失败')}`);
+            }
+        }
+
+        // 执行图片搜索
+        async function performImageSearch(imageData) {
+            // 添加用户消息（显示搜索的图片）
+            const userDiv = document.createElement('div');
+            userDiv.className = 'message-wrapper user';
+            userDiv.innerHTML = `
+                <div class="message-bubble">
+                    <div style="font-size:13px;color:rgba(255,255,255,0.8);margin-bottom:8px;">搜索相似商品</div>
+                    <img src="${imageData.dataUrl}" style="max-width:200px;border-radius:8px;">
+                </div>
+            `;
+            chatMessages.appendChild(userDiv);
+
+            // 显示搜索中状态
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'message-wrapper ai typing';
+            typingDiv.innerHTML = '<div class="message-bubble">正在搜索相似商品...</div>';
+            chatMessages.appendChild(typingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+
+            try {
+                const formData = new FormData();
+                formData.append('file', imageData.file);
+                formData.append('top_k', '6');
+                formData.append('enable_ocr', 'true');
+
+                const response = await fetch('/api/v1/image-search/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (!response.ok) throw new Error('搜索失败');
+
+                const result = await response.json();
+
+                // 移除typing指示器
+                typingDiv.remove();
+
+                // 显示搜索结果
+                displayImageSearchResults(result, imageData.dataUrl);
+
+            } catch (error) {
+                typingDiv.remove();
+                addSystemMessage('图片搜索失败，请重试');
+                console.error('Image search error:', error);
+            }
+        }
+
+        // 显示图片搜索结果
+        function displayImageSearchResults(result, queryImage) {
+            const aiDiv = document.createElement('div');
+            aiDiv.className = 'message-wrapper ai';
+
+            let html = '<div class="message-bubble">';
+
+            // OCR识别结果
+            if (result.ocr_info && result.ocr_info.text) {
+                html += `
+                    <div style="margin-bottom:12px;">
+                        <div style="font-size:13px;font-weight:500;margin-bottom:4px;">识别到文字:</div>
+                        <div style="font-size:12px;color:var(--text-secondary);background:var(--bg-primary);padding:8px;border-radius:6px;">
+                            ${result.ocr_info.text}
+                        </div>
+                `;
+
+                // 关键信息
+                if (result.ocr_info.key_info && Object.keys(result.ocr_info.key_info).length > 0) {
+                    html += '<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">';
+                    for (const [key, value] of Object.entries(result.ocr_info.key_info)) {
+                        html += `<span class="tag" style="font-size:11px;">${key}: ${value}</span>`;
+                    }
+                    html += '</div>';
+                }
+
+                html += '</div>';
+            }
+
+            // 搜索结果
+            if (result.results && result.results.length > 0) {
+                html += `
+                    <div style="font-size:13px;font-weight:500;margin-bottom:8px;">
+                        找到 ${result.total} 个相似商品:
+                    </div>
+                    <div class="image-search-results">
+                `;
+
+                result.results.slice(0, 6).forEach(product => {
+                    html += `
+                        <div class="search-result-card" onclick="window.open('/api/v1/search/products/${product.id}', '_blank')">
+                            <img src="${getProductImageSrc(product, 'blue')}"
+                                 class="search-result-image"
+                                 onerror="this.src='${buildProductPlaceholder('商品', 'blue')}'">
+                            <div class="search-result-info">
+                                <div class="search-result-name" title="${product.name}">${product.name}</div>
+                                <div class="search-result-meta">
+                                    <span class="search-result-price">¥${product.price}</span>
+                                    <span class="search-result-similarity">${product.similarity}%</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+            } else {
+                html += `
+                    <div style="padding:20px;text-align:center;color:var(--text-secondary);">
+                        未找到相似商品，可以尝试描述您的需求
+                    </div>
+                `;
+            }
+
+            html += '</div>';
+            aiDiv.innerHTML = html;
+            chatMessages.appendChild(aiDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        // 发送流式消息
+        async function sendStreamingMessage(text, images, sessionTitle) {
+            const startedAt = performance.now();
+            const response = await fetch('/api/v1/chat/stream', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: text,
+                    stream: true,
+                    images: images.map(img => img.name)
+                })
+            });
+
+            if (!response.ok) {
+                let errorMessage = '网络请求失败';
+                try {
+                    const errorPayload = await response.json();
+                    errorMessage = errorPayload?.detail || errorPayload?.message || errorMessage;
+                } catch (e) {
+                    errorMessage = `${errorMessage} (${response.status})`;
+                }
+                throw new Error(errorMessage);
+            }
+
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+
+            // 移除typing指示器
+            const typingDiv = chatMessages.querySelector('.typing');
+            if (typingDiv) typingDiv.classList.remove('typing');
+
+            let aiDiv = typingDiv;
+            if (!aiDiv) {
+                aiDiv = document.createElement('div');
+                aiDiv.className = 'message-wrapper ai';
+                aiDiv.innerHTML = '<div class="message-bubble"></div>';
+                chatMessages.appendChild(aiDiv);
+            }
+
+            const bubble = aiDiv.querySelector('.message-bubble');
+            let fullText = '';
+            const messageId = generateMessageId();
+            let buffer = '';
+            let currentEvent = 'message';
+            const retrievalSources = [];
+            let hasFirstToken = false;
+            const deferredPanels = {
+                citations: [],
+                pitfalls: [],
+                decisionProcess: null
+            };
+
+            const flushDeferredPanels = () => {
+                if (deferredPanels.citations.length) {
+                    displayCitations(deferredPanels.citations);
+                    deferredPanels.citations = [];
+                }
+                if (deferredPanels.pitfalls.length) {
+                    displayPitfalls(deferredPanels.pitfalls);
+                    deferredPanels.pitfalls = [];
+                }
+                if (SHOW_USER_DECISION_PROCESS && deferredPanels.decisionProcess) {
+                    displayDecisionProcess(deferredPanels.decisionProcess);
+                    deferredPanels.decisionProcess = null;
+                } else {
+                    deferredPanels.decisionProcess = null;
+                }
+            };
+
+            const renderStage = (text) => {
+                if (hasFirstToken || fullText) return;
+                const label = escapeHtml(text || '小 ro 正在整理建议');
+                bubble.innerHTML = `
+                    <div style="display:flex;align-items:center;gap:10px;color:var(--text-secondary);font-size:14px;">
+                        <span style="width:8px;height:8px;border-radius:50%;background:var(--accent-primary);box-shadow:0 0 0 6px rgba(174,132,143,.14);animation:breathingDot 1.2s ease-in-out infinite;"></span>
+                        <span>${label}...</span>
+                    </div>
+                `;
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            };
+
+            const handleSseEvent = (eventName, data) => {
+                if (eventName === 'message') {
+                    if (data.content && !data.done) {
+                        hasFirstToken = true;
+                        fullText += data.content;
+                        bubble.innerHTML = renderAssistantMarkdown(fullText);
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }
+                } else if (eventName === 'start' || eventName === 'stage') {
+                    renderStage(data.message);
+                } else if (eventName === 'intent') {
+                    renderStage('已理解需求，正在匹配商品');
+                } else if (eventName === 'scenario_intent') {
+                    renderStage('正在结合场景做判断');
+                } else if (eventName === 'products') {
+                    displayProducts(data.products);
+                } else if (eventName === 'citations') {
+                    (data.citations || []).forEach(citation => {
+                        const sourceTitle = citation?.title || citation?.id || citation?.type;
+                        if (sourceTitle && !retrievalSources.includes(sourceTitle)) {
+                            retrievalSources.push(sourceTitle);
+                        }
+                    });
+                    deferredPanels.citations = Array.isArray(data.citations) ? data.citations : [];
+                } else if (eventName === 'pitfalls') {
+                    deferredPanels.pitfalls = Array.isArray(data.pitfalls) ? data.pitfalls : [];
+                } else if (eventName === 'decision_process') {
+                    deferredPanels.decisionProcess = data.decision_process || null;
+                } else if (eventName === 'error') {
+                    throw new Error(data.error || '网络请求失败');
+                } else if (eventName === 'end') {
+                    rememberMessageRecord(messageId, {
+                        user_message: text,
+                        ai_response: fullText,
+                        response_time_ms: Math.round(performance.now() - startedAt),
+                        retrieval_sources: retrievalSources
+                    });
+                    addFeedbackButtons(aiDiv, messageId);
+                    flushDeferredPanels();
+                    saveCurrentSnapshot({
+                        title: sessionTitle,
+                        summary: truncateText(fullText.replace(/\s+/g, ' '), 26) || '推荐已生成'
+                    });
+                }
+            };
+
+            while (true) {
+                const { done, value } = await reader.read();
+                if (done) break;
+
+                buffer += decoder.decode(value, { stream: true });
+                const events = buffer.split('\n\n');
+                buffer = events.pop() || '';
+
+                for (const rawEvent of events) {
+                    const lines = rawEvent.split('\n');
+                    let eventName = currentEvent;
+                    let dataPayload = '';
+
+                    for (const line of lines) {
+                        if (line.startsWith('event: ')) {
+                            eventName = line.slice(7).trim();
+                            currentEvent = eventName;
+                        } else if (line.startsWith('data: ')) {
+                            dataPayload += line.slice(6);
+                        }
+                    }
+
+                    if (!dataPayload) continue;
+
+                    try {
+                        const data = JSON.parse(dataPayload);
+                        handleSseEvent(eventName, data);
+                    } catch (e) {
+                        console.warn('SSE parse failed:', e, rawEvent);
+                    }
+                }
+            }
+
+            // 如果没有end事件，也添加反馈按钮
+            if (!aiDiv.querySelector('.message-feedback')) {
+                rememberMessageRecord(messageId, {
+                    user_message: text,
+                    ai_response: fullText,
+                    response_time_ms: Math.round(performance.now() - startedAt),
+                    retrieval_sources: retrievalSources
+                });
+                addFeedbackButtons(aiDiv, messageId);
+            }
+        }
+
+        // 显示商品卡片
+        function displayProducts(products) {
+            if (!products || products.length === 0) return;
+            saveProductsToShelf(products);
+
+            const productsHtml = products.slice(0, 6).map((p, index) => {
+                const score = normalizePercent(p.match_score ?? p.rerank_score ?? p.relevance, 0.78);
+                const scoreText = `${Math.round(score * 100)}% 契合`;
+                const meta = [p.brand, p.category, p.platform].filter(Boolean).slice(0, 3);
+                const reason = p.rerank_reason || p.description || '结合肤质、预算、功效和使用场景综合筛选。';
+                const productId = escapeHtml(p.id || '');
+                const clickAction = productId ? `onclick="window.open('/api/v1/search/products/${productId}', '_blank')"` : '';
+                const isFavorite = getStoredProducts().find(item => item.id === p.id)?.favorite;
+                const priceMeta = formatProductPriceMeta(p);
+                const imageState = getProductImageState(p);
+
+                return `
+                    <div class="recommendation-card" ${clickAction}>
+                        <button class="recommendation-save ${isFavorite ? 'active' : ''}" onclick="event.stopPropagation(); toggleFavoriteProduct(${Number(p.id)});">
+                            <i data-feather="${isFavorite ? 'heart' : 'bookmark'}" style="width:14px;height:14px;"></i>
+                        </button>
+                        <span class="recommendation-rank">${index + 1}</span>
+                        <img src="${getProductImageSrc(p, index % 2 ? 'blue' : 'rose')}"
+                             class="recommendation-image"
+                             alt="${escapeHtml(p.name || '推荐商品')}"
+                             onerror="this.src='${buildProductPlaceholder('商品', index % 2 ? 'blue' : 'rose')}'">
+                        <div class="recommendation-body">
+                            <div class="recommendation-name">${escapeHtml(p.name || '推荐商品')}</div>
+                            <div class="recommendation-asset-note ${imageState.verified ? 'verified' : ''}">${imageState.note}</div>
+                            <div class="recommendation-meta">
+                                ${meta.map(item => `<span class="recommendation-chip">${escapeHtml(item)}</span>`).join('')}
+                            </div>
+                            <div class="recommendation-price-row">
+                                <div>
+                                    <div class="recommendation-price">${formatProductPrice(p)}</div>
+                                    ${priceMeta ? `<div class="recommendation-price-meta">${priceMeta}</div>` : ''}
+                                </div>
+                                <span class="recommendation-score">${scoreText}</span>
+                            </div>
+                            <div class="recommendation-reason">${escapeHtml(reason)}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            addSystemMessage(`
+                <div class="recommendation-panel">
+                    <div class="recommendation-header">
+                        <div class="panel-title">
+                            <i data-feather="shopping-bag" style="width:15px;height:15px;"></i>
+                            为你挑到这些
+                        </div>
+                        <span class="panel-kicker">${products.length} 个候选 · 按需求筛过</span>
+                    </div>
+                    <div class="recommendation-grid">${productsHtml}</div>
+                </div>
+            `);
+            feather.replace();
+        }
+
+        // 显示来源引用
+        function displayCitations(citations) {
+            if (!citations || citations.length === 0) return;
+            const dedupedCitations = [];
+            const citationMap = new Map();
+
+            citations.forEach(citation => {
+                const key = `${citation.type || 'knowledge'}::${(citation.title || '').trim().toLowerCase()}::${(citation.snippet || '').trim().slice(0, 40).toLowerCase()}`;
+                const existing = citationMap.get(key);
+                if (!existing || normalizePercent(citation.confidence, 0.72) > normalizePercent(existing.confidence, 0.72)) {
+                    citationMap.set(key, citation);
+                }
+            });
+
+            dedupedCitations.push(...citationMap.values());
+
+            const typeLabels = {
+                'product': '产品信息',
+                'knowledge': '成分知识',
+                'faq': '常见问答',
+                'review': '使用反馈',
+                'guide': '使用建议',
+                'pitfall': '注意事项'
+            };
+
+            const citationsHtml = dedupedCitations.slice(0, 8).map(c => {
+                const confidence = normalizePercent(c.confidence, 0.72);
+                const confidenceText = `${Math.round(confidence * 100)}%`;
+                const type = escapeHtml(c.type || 'knowledge');
+                const id = escapeHtml(c.id || '');
+                const sourceMeta = getCitationSourceMeta(c);
+                const useLabel = getCitationUseLabel(c);
+
+                return `
+                    <div class="citation-item" onclick="handleCitationClick('${type}', '${id}')">
+                        <div class="citation-top">
+                            <span class="citation-badge ${type}">${escapeHtml(typeLabels[c.type] || c.type || '来源')}</span>
+                            <span class="citation-use">${escapeHtml(useLabel)}</span>
+                        </div>
+                        <div class="citation-content">
+                            <div class="citation-title">${escapeHtml(c.title || '未命名来源')}</div>
+                        </div>
+                        ${c.snippet ? `
+                            <div class="citation-snippet-wrap">
+                                <div class="citation-snippet-label">本轮命中片段</div>
+                                <div class="citation-snippet">${escapeHtml(c.snippet)}</div>
+                            </div>
+                        ` : ''}
+                        <div class="citation-footer">
+                            <div class="citation-source-meta">${escapeHtml(sourceMeta)}</div>
+                            <div class="citation-confidence-wrap">
+                                <span class="citation-confidence">${confidenceText}</span>
+                                <div class="citation-confidence-bar"><span style="width:${Math.round(confidence * 100)}%"></span></div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            addSystemMessage(`
+                <div class="citations-section">
+                    <div class="citations-header">
+                        <div class="panel-title">
+                            <i data-feather="layers" style="width:15px;height:15px;"></i>
+                            参考依据
+                        </div>
+                        <span class="panel-kicker">本轮判断参考 ${dedupedCitations.length} 条</span>
+                    </div>
+                    <div class="citation-list">
+                        ${citationsHtml}
+                    </div>
+                </div>
+            `);
+            feather.replace();
+        }
+
+        // 处理来源引用点击
+        function handleCitationClick(type, id) {
+            if (type === 'product' && id) {
+                // 打开商品详情
+                window.open(`/api/v1/search/products/${id}`, '_blank');
+            } else {
+                showNotification('这条依据来自知识库摘要，当前先展示命中片段。');
+            }
+        }
+
+        // 显示避坑提示
+        function displayPitfalls(pitfalls) {
+            if (!pitfalls || pitfalls.length === 0) return;
+
+            const severityIcons = {
+                '高': '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#E88B8B" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>',
+                '中': '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#F5D76E" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>',
+                '低': '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#A8B8AB" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>'
+            };
+
+            const pitfallsHtml = pitfalls.map(p => `
+                <div class="pitfall-item severity-${p.severity === '高' ? 'high' : p.severity === '低' ? 'low' : 'medium'}">
+                    <div class="pitfall-icon">${severityIcons[p.severity] || '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'}</div>
+                    <div class="pitfall-content">
+                        <div class="pitfall-title">${p.title}</div>
+                        <div class="pitfall-description">${p.description}</div>
+                        ${p.recommendation ? `
+                            <div class="pitfall-recommendation">
+                                <svg style="width:12px;height:12px;vertical-align:middle;margin-right:4px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                建议：${p.recommendation}
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `).join('');
+
+            addSystemMessage(`
+                <div class="pitfalls-section">
+                    <div class="pitfalls-header">
+                        <svg style="width:16px;height:16px;vertical-align:middle;margin-right:6px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        避坑提示 (${pitfalls.length})
+                    </div>
+                    <div class="pitfall-list">
+                        ${pitfallsHtml}
+                    </div>
+                </div>
+            `);
+        }
+
+        // 显示决策过程
+        function displayDecisionProcess(process) {
+            if (!process || !Array.isArray(process.steps) || process.steps.length === 0) return;
+
+            const duration = process.duration_ms ? `${Math.round(process.duration_ms)}ms` : '实时生成';
+            const stepsHtml = process.steps.map((step, index) => {
+                const score = step.score === null || step.score === undefined ? null : normalizePercent(step.score, 0);
+                const dataEntries = Object.entries(step.data || {})
+                    .map(([key, value]) => [key, summarizeValue(value)])
+                    .filter(([, value]) => value)
+                    .slice(0, 5);
+                const detailsHtml = dataEntries.length
+                    ? `<div class="step-data-grid">${dataEntries.map(([key, value]) => `
+                        <span class="step-data-pill">${escapeHtml(key)} · ${escapeHtml(value)}</span>
+                    `).join('')}</div>`
+                    : '';
+
+                return `
+                    <div class="step-card compact">
+                        <div class="step-header">
+                            <div class="header-left">
+                                <div class="step-icon">${index + 1}</div>
+                                <span class="step-title">${cleanTitle(step.title || `决策步骤 ${index + 1}`)}</span>
+                            </div>
+                            ${score !== null ? `<span class="step-badge">${Math.round(score * 100)}%</span>` : `<span class="step-badge">${escapeHtml(step.step_type || 'step')}</span>`}
+                        </div>
+                        <div class="step-desc">${escapeHtml(step.description || step.reason || '我正在完成这一轮判断。')}</div>
+                        <div class="step-details">
+                            ${step.reason ? `<div class="recommendation-reason">${escapeHtml(step.reason)}</div>` : ''}
+                            ${detailsHtml}
+                            ${score !== null ? `<div class="score-track"><div class="score-fill" style="width:${Math.round(score * 100)}%"></div></div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            const final = process.final_recommendation;
+            const finalHtml = final && final.name ? `
+                <div class="final-recommendation-strip">
+                    如果你想先看更稳妥的一款，可以优先看 <strong>${escapeHtml(final.name)}</strong>
+                    ${final.price ? `，参考价 <strong>${formatCurrency(final.price)}</strong>` : ''}。
+                </div>
+            ` : '';
+
+            addSystemMessage(`
+                <div class="decision-process">
+                    <div class="pipeline-header" onclick="togglePipeline(this)">
+                        <div class="pipeline-title">
+                            <span class="title-dot"></span>
+                            <span>推荐思路</span>
+                        </div>
+                        <i class="pipeline-toggle open" data-feather="chevron-down" style="width:16px;height:16px;"></i>
+                    </div>
+                    <div class="pipeline-meta">
+                        <span class="pipeline-metric">${process.steps.length} 个判断环节</span>
+                        <span class="pipeline-metric">${duration}</span>
+                    </div>
+                    <div class="pipeline-content">
+                        ${stepsHtml}
+                        ${finalHtml}
+                    </div>
+                </div>
+            `);
+            feather.replace();
+            saveCurrentSnapshot();
+        }
+
+        // 回车发送
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendBtn.click();
+            }
+        });
+
+        // 支持拖拽上传
+        const chatInputArea = document.querySelector('.chat-input-area');
+
+        chatInputArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            chatInputArea.style.background = 'rgba(212, 188, 200, 0.05)';
+        });
+
+        chatInputArea.addEventListener('dragleave', (e) => {
+            e.preventDefault();
+            chatInputArea.style.background = '';
+        });
+
+        chatInputArea.addEventListener('drop', async (e) => {
+            e.preventDefault();
+            chatInputArea.style.background = '';
+
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                for (let file of files) {
+                    if (file.type.startsWith('image/')) {
+                        await handleImageFile(file);
+                    }
+                }
+            }
+        });
+
+        // 初始化侧栏状态与当前会话
+        renderHistoryList();
+        renderProductShelf();
+        const bootSessionId = localStorage.getItem(STORAGE_KEYS.currentSession);
+        const bootSession = getStoredSessions().find(item => item.id === bootSessionId);
+        if (bootSession?.snapshot) {
+            setCurrentSession(bootSession.id);
+            chatMessages.innerHTML = bootSession.snapshot;
+            feather.replace();
+        } else {
+            getSessionId();
+        }
+
+        document.querySelectorAll('.demo-prompt-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const prompt = btn.dataset.prompt || '';
+                seedInputPrompt(prompt);
+                pulseExampleButton(prompt);
+            });
+        });
+
+        applyExample(onboardingExamples[0], 0);
+        startOnboardingRotation();
+
+        // 处理从知识库工作台跳转来的自动查询
+        const urlParams = new URLSearchParams(window.location.search);
+        const autoQuery = urlParams.get('q');
+        if (autoQuery && autoQuery.trim()) {
+            // 填充输入框
+            chatInput.value = autoQuery.trim();
+            chatInput.style.height = '24px';
+            // 触发 input 事件以更新高度
+            chatInput.dispatchEvent(new Event('input'));
+            // 延迟发送消息，让用户看到填充过程
+            setTimeout(() => {
+                sendBtn.click();
+            }, 500);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,62 @@
+- generic [ref=e2]:
+  - complementary [ref=e3]:
+    - generic [ref=e4]:
+      - heading "对话历史" [level=3] [ref=e5]
+      - generic [ref=e6] [cursor=pointer]:
+        - img [ref=e7]
+        - generic [ref=e9]: 寻找5000元游戏手机
+      - generic [ref=e10] [cursor=pointer]:
+        - img [ref=e11]
+        - generic [ref=e13]: 降噪耳机推荐
+    - generic [ref=e14]:
+      - heading "今日灵感推荐" [level=3] [ref=e15]: 今日灵感推荐
+      - generic [ref=e17]:
+        - generic [ref=e18] [cursor=pointer]:
+          - img "商品" [ref=e19]
+          - generic [ref=e20]:
+            - generic [ref=e21]: 小米14 Ultra
+            - generic [ref=e22]: ¥ 5,999
+        - generic [ref=e23] [cursor=pointer]:
+          - img "商品" [ref=e24]
+          - generic [ref=e25]:
+            - generic [ref=e26]: AirPods Pro 2
+            - generic [ref=e27]: ¥ 1,899
+  - main [ref=e28]:
+    - generic [ref=e29]:
+      - generic [ref=e30]:
+        - button "切换侧边栏" [ref=e31] [cursor=pointer]:
+          - img [ref=e32]
+        - generic [ref=e34]: 智能导购助手
+      - generic [ref=e35]:
+        - button "清空对话" [ref=e36] [cursor=pointer]:
+          - img [ref=e37]
+        - button "推荐偏好微调" [ref=e39] [cursor=pointer]:
+          - img [ref=e40]
+    - generic [ref=e43]:
+      - text: 你好！我是你的智能导购助手。🛒
+      - text: 我可以帮你：
+      - text: · 找到性价比高的商品
+      - text: · 对比不同产品的优缺点
+      - text: · 识别商品图片中的信息
+      - text: 有什么我可以帮你的吗？
+    - generic [ref=e45]:
+      - button "上传图片" [ref=e47] [cursor=pointer]:
+        - img [ref=e48]
+      - textbox "描述你想要的商品，比如：5000元左右的游戏手机..." [ref=e52]
+      - button [ref=e53] [cursor=pointer]:
+        - img [ref=e54]
+  - complementary [ref=e56]:
+    - generic [ref=e57]:
+      - heading "偏好标签" [level=3] [ref=e58]
+      - generic [ref=e59]:
+        - generic [ref=e60]: 游戏性能
+        - generic [ref=e61]: 高性价比
+        - generic [ref=e62]: 5G
+    - generic [ref=e63]:
+      - heading "预算范围" [level=3] [ref=e64]
+      - generic [ref=e65]: ¥3,000 - ¥5,000
+    - generic [ref=e66]:
+      - heading "最近浏览" [level=3] [ref=e67]
+      - generic [ref=e68]:
+        - text: · 小米14 Ultra
+        - text: · Redmi K70 Pro

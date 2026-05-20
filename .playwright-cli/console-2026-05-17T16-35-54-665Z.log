@@ -1,0 +1,2 @@
+[   10548ms] [WARNING] feather: 'sparkles' is not a valid icon @ https://unpkg.com/feather-icons:11
+[   11565ms] [ERROR] Failed to load resource: the server responded with a status of 404 (Not Found) @ http://127.0.0.1:8010/favicon.ico:0
