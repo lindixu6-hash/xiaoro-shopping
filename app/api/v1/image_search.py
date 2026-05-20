@@ -83,7 +83,7 @@ def _build_image_analysis(file_name: str, ocr_info: Optional[OCRInfo], results: 
     ingredients = key_info.get("ingredients", []) or []
 
     ingredient_markers = ["ingredients", "全成分", "成分", "烟酰胺", "玻尿酸", "神经酰胺", "水杨酸", "视黄醇"]
-    packaging_markers = ["净含量", "使用方法", "适用肤质", "功效", "spF", "pa", "防晒", "妆前", "粉底", "口红", "精华"]
+    packaging_markers = ["净含量", "使用方法", "适用肤质", "功效", "spf", "pa", "防晒", "妆前", "粉底", "口红", "精华"]
 
     if len(ingredients) >= 3 or any(marker.lower() in lowered for marker in ingredient_markers):
         image_type = "ingredient_label"
